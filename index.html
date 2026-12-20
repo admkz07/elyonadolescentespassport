@@ -65,7 +65,7 @@ window.__role=adm?"admin":lead?"supervisor":"teen";window.__canPray=adm||(lead&&
 window.__me={id:"u-"+u.id,name:pr.name||m.name||"Amigo",surname:pr.surname||m.surname||"",sex:pr.sex||m.sex||"mujer",scenario:"Cuenta real",birth:pr.birth||m.birth||"2010-01-01",
 sector:pr.sector||na,phone:pr.phone||na,guardian:pr.guardian_name||na,guardianPhone:pr.guardian_phone||na,address:pr.address||na,
 group:(adm||lead)?"leader":"teen",approved:true,joined:"2027-12-17",created:"2027-12-17",createdAt:"2027-12-17T18:00:00-05:00"};
-window.__prayerSend=async function(t,a){var x=await sb.from("prayer_requests").insert({author_id:a?null:u.id,text:t,anonymous:a});if(x.error)console.error(x.error)};
+window.__prayerSend=async function(t,a){var x=await sb.from("prayer_requests").insert({author_id:a?null:u.id,text:t,anonymous:a});if(x.error){console.error(x.error);alert("No se pudo enviar tu petición al equipo de oración. Inténtalo de nuevo en un momento.")}};
 $("gate").remove();banner();var sc=document.createElement("script");sc.textContent=$("app-src").textContent;document.body.appendChild(sc)}
 function isStand(){return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
 window.__openApp=function(){var o=$("pr");if(o)o.remove();o=document.createElement("div");o.id="pr";var box=document.createElement("div");box.className="pbox";o.appendChild(box);document.body.appendChild(o);
