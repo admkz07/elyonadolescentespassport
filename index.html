@@ -259,13 +259,16 @@ var dip=null;window.addEventListener("beforeinstallprompt",function(e){e.prevent
 var $=function(i){return document.getElementById(i)},mode="login",role="teen",started=false,busy=false;
 function msg(t,ok){$("gm").innerHTML=t?'<div class="m'+(ok?' ok':'')+'"></div>':"";if(t)$("gm").firstChild.textContent=t}
 function mail(){var d=$("gph").value.replace(/\D/g,"");if(d.length<9)return null;if(d[0]==="0")d="593"+d.slice(1);return d+"@pasaporteelyon.org"}
-function setRole(r){role=r;document.querySelectorAll(".seg button").forEach(function(b){b.classList.toggle("on",b.dataset.r===r)});$("lc").style.display=r==="lead"?"block":"none";$("glc").required=r==="lead"}
+var needKey=false;function keyUI(){var k=role==="lead"&&(mode==="sign"||needKey);$("lc").style.display=k?"block":"none";$("glc").required=k}
+function setRole(r){role=r;needKey=false;document.querySelectorAll(".seg button").forEach(function(b){b.classList.toggle("on",b.dataset.r===r)});keyUI()}
 document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){setRole(b.dataset.r)}});
-function setMode(m){mode=m;$("sf").style.display=m==="sign"?"block":"none";$("gs").textContent=m==="sign"?"Crea tu cuenta para guardar tu pasaporte.":"¡Qué bueno verte! Entra a tu cuenta.";
+function setMode(m){mode=m;needKey=false;keyUI();$("sf").style.display=m==="sign"?"block":"none";$("gs").textContent=m==="sign"?"Crea tu cuenta para guardar tu pasaporte.":"¡Qué bueno verte! Entra a tu cuenta.";
 $("gbtn").textContent=m==="sign"?"Crear cuenta":"Entrar";$("gt").textContent=m==="sign"?"Ya tengo cuenta":"Crear cuenta nueva";
 $("gx").required=$("gn").required=$("gl").required=$("gb").required=m==="sign";$("gp").autocomplete=m==="sign"?"new-password":"current-password";msg("")}
 $("gt").onclick=function(){setMode(mode==="login"?"sign":"login")};$("gb").max=new Date().toISOString().slice(0,10);
-async function finish(sess){if(role==="lead"){var c=await sb.rpc("claim_leader",{p_code:$("glc").value.trim()});
+async function finish(sess){var staff=false;if(role==="lead"){var st=await sb.rpc("is_staff");if(st.error){busy=false;started=false;await sb.auth.signOut();msg("No se pudo comprobar tu cuenta. Inténtalo de nuevo.");return}staff=st.data===true}
+if(role==="lead"&&!staff){if(mode==="login"&&!needKey){busy=false;started=false;await sb.auth.signOut();needKey=true;keyUI();$("glc").focus();msg("Tu cuenta todavía no es de líder. Escribe la clave de líderes, o elige Adolescente para entrar.");return}
+var c=await sb.rpc("claim_leader",{p_code:$("glc").value.trim()});
 if(c.error||!c.data){busy=false;started=false;await sb.auth.signOut();msg("La clave de líderes no es correcta."+(mode==="sign"?" Tu cuenta se creó como adolescente: entra de nuevo, elige Líder y escribe la clave correcta.":""));return}}
 busy=false;launch(sess)}
 $("gf").onsubmit=async function(e){e.preventDefault();msg("");var email=mail(),password=$("gp").value;
