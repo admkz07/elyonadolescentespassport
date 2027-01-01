@@ -488,8 +488,15 @@ cl.onclick=async function(){await stop();o.remove();res(false)};gb.onclick=funct
 if(preset)go(preset);else cam()})};
 function autoScan(){var q=new URLSearchParams(location.search).get("qr");if(!q||q==="regular")return;history.replaceState(null,"",location.pathname);
 setTimeout(function(){window.__scan(q.indexOf("especial")===0?"special":window.__now().t>="20:45"?"out":"in",q).then(function(ok){if(!ok)return;if(ok.id&&window.__specialDone)window.__specialDone(ok);else location.reload()})},1200)}
+function newPass(){return new Promise(function(done){var g=$("gate");g.innerHTML='<form id="npf"><h1>Crea tu contraseña</h1><p>Entraste con la contraseña inicial. Elige una nueva que solo tú conozcas para continuar.</p><label for="np1">Contraseña nueva</label><input id="np1" type="password" minlength="8" required autocomplete="new-password"><label for="np2">Repite la contraseña</label><input id="np2" type="password" minlength="8" required autocomplete="new-password"><button id="npb">Guardar y entrar</button><button type="button" class="t" id="npx">Salir</button><div id="gm" role="alert"></div></form>';
+$("npx").onclick=window.__logout;$("np1").focus();
+$("npf").onsubmit=async function(e){e.preventDefault();msg("");var a=$("np1").value;if(a!==$("np2").value)return msg("Las dos contraseñas no son iguales.");
+$("npb").disabled=true;var r;try{r=await sb.auth.updateUser({password:a})}catch(x){r={error:x}}$("npb").disabled=false;
+if(r.error){var c=r.error.code||"";return msg(c==="same_password"?"Elige una contraseña distinta de la inicial.":c==="weak_password"?"Esa contraseña es muy fácil. Prueba con una más larga, con letras y números.":c==="reauthentication_needed"?"Pulsa Salir, entra de nuevo y vuelve a intentarlo.":"No se pudo guardar. Inténtalo de nuevo.")}
+$("npf").innerHTML="<h1>¡Listo!</h1><p>Tu contraseña quedó guardada. Abriendo tu pasaporte…</p>";done()}})}
 async function launch(sess){if(started)return;started=true;var u=sess.user,m=u.user_metadata||{};window.__user=u.id;
 var pq=await sb.from("profiles").select("*").eq("id",u.id).maybeSingle();if(!pq.error&&!pq.data){started=false;await sb.auth.signOut();msg("Esta cuenta ya no existe. Crea una cuenta para entrar.");return}
+var mc=await sb.rpc("must_change_password");if(mc.data===true)await newPass();
 var pr=pq.data||{},up={};
 if(!pr.birth&&m.birth)up.birth=m.birth;if(!pr.sex&&m.sex)up.sex=m.sex;if(!pr.phone&&m.phone)up.phone=m.phone;
 if(Object.keys(up).length){await sb.from("profiles").update(up).eq("id",u.id);Object.assign(pr,up)}
